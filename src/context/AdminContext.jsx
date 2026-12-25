@@ -1,157 +1,142 @@
 import React, { createContext, useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
+import { loadProductCatalog, saveProductCatalog } from '../services/productStore';
 
 export const AdminContext = createContext();
 
 export const AdminProvider = ({ children }) => {
     const [products, setProducts] = useState([]);
     const [load, setLoad] = useState(true);
+    const [error, setError] = useState(false);
     const [open, setOpen] = useState(false);
-
     const [selected, setSelected] = useState(null);
     const [openEditor, setOpenEditor] = useState(false);
-    const [error, setError] = useState(false);
-
-    const apiUrl = 'https://6833e4df464b4996360096f0.mockapi.io/products-ecommerce/products'
-
-    useEffect(() => {
-        fetch(apiUrl)
-            .then((response) => response.json())
-            .then((data) => {
-                setTimeout(() => {
-                    setProducts(data);
-                    setLoad(false);
-                }, 2000);
-            })
-            .catch((error) => {
-                console.error("Error fetching data:", error);
-                setError(true);
-                setLoad(false);
-            });
-    }, []);
 
     const loadProducts = async () => {
         setLoad(true);
         setError(false);
         try {
-            const res = await fetch(apiUrl)
-            const data = await res.json()
-            setProducts(data)
-        } catch (error) {
-            console.log('Error al cargar los productos', error);
+            setProducts(await loadProductCatalog());
+        } catch (err) {
+            console.error('Error al cargar el catálogo para administración:', err);
             setError(true);
-            Swal.fire({
+            await Swal.fire({
                 title: "Error",
-                text: "No se pudieron cargar los productos. Inténtalo de nuevo.",
+                text: "No se pudo cargar el catálogo. Inténtalo de nuevo.",
                 icon: "error"
             });
         } finally {
-            setTimeout(() => { 
-                setLoad(false);
-            }, 500); 
+            setLoad(false);
         }
-    }
+    };
+
+    useEffect(() => {
+        loadProducts();
+    }, []);
 
     const addProduct = async (product) => {
         try {
-            const response = await fetch(apiUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(product)
-            })
-            if (!response.ok) {
-                throw new Error('Error al agregar producto');
-            }
-            const data = await response.json()
-            Swal.fire({
-                title: `${product.name}` + " añadido",
-                text: "Producto agregado correctamente!",
+            const currentProducts = await loadProductCatalog();
+            saveProductCatalog([
+                ...currentProducts,
+                { ...product, id: crypto.randomUUID(), quantity: 0 }
+            ]);
+            setProducts(await loadProductCatalog());
+            setOpen(false);
+            await Swal.fire({
+                title: `${product.name} añadido`,
+                text: "Producto agregado correctamente.",
                 icon: "success"
             });
-            loadProducts()
-            setOpen(false)
-        } catch (error) {
-            console.log(error.message);
-            Swal.fire({
+            return true;
+        } catch (err) {
+            console.error('Error al agregar producto:', err);
+            await Swal.fire({
                 title: "Error",
-                text: "Hubo un problema al agregar el producto.",
+                text: "No se pudo agregar el producto al catálogo.",
                 icon: "error"
             });
+            return false;
         }
-    }
+    };
 
     const editProduct = async (product) => {
         try {
-            const response = await fetch(`${apiUrl}/${product.id}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(product)
-            })
-            if (!response.ok) throw Error('Error al actualizar el producto')
-            const data = await response.json()
-            Swal.fire({
-                title: `${product.name}`+ " ha sido editado",
-                text: "Producto actualizado correctamente!",
+            const currentProducts = await loadProductCatalog();
+            saveProductCatalog(currentProducts.map((item) =>
+                item.id === product.id ? product : item
+            ));
+            setProducts(await loadProductCatalog());
+            setOpenEditor(false);
+            setSelected(null);
+            await Swal.fire({
+                title: `${product.name} actualizado`,
+                text: "Los cambios se guardaron en este navegador.",
                 icon: "success"
             });
-            setOpenEditor(false)
-            setSelected(null)
-            loadProducts()
-        } catch (error) {
-            console.log(error.message)
-            Swal.fire({
+            return true;
+        } catch (err) {
+            console.error('Error al editar producto:', err);
+            await Swal.fire({
                 title: "Error",
-                text: "Hubo un problema al actualizar el producto.",
+                text: "No se pudo actualizar el producto.",
                 icon: "error"
             });
+            return false;
         }
-    }
+    };
 
     const deleteProduct = async (id) => {
         const result = await Swal.fire({
-            title: "¿Estás seguro?",
-            text: "¡No podrás revertir esto!",
+            title: "¿Eliminar este producto?",
+            text: "Esta acción no se puede deshacer.",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
-            confirmButtonText: "Sí, eliminarlo!",
+            confirmButtonText: "Sí, eliminar",
             cancelButtonText: "Cancelar"
         });
-        if (result.isConfirmed) {
-            try {
-                const response = await fetch(`${apiUrl}/${id}`, {
-                    method: 'DELETE'
-                })
-                if (!response.ok) throw Error('Error al eliminar')
-                Swal.fire({
-                    title: "Eliminado!",
-                    text: "Producto eliminado correctamente",
-                    icon: "error"
-                });
-                loadProducts()
-            } catch (error) {
-                Swal.fire({
-                    title: "Error",
-                    text: "Hubo un problema al eliminar el producto.",
-                    icon: "error"
-                });
-            }
+
+        if (!result.isConfirmed) {
+            return;
         }
-    }
+
+        try {
+            const currentProducts = await loadProductCatalog();
+            saveProductCatalog(currentProducts.filter((product) => product.id !== id));
+            setProducts(await loadProductCatalog());
+            await Swal.fire({
+                title: "Producto eliminado",
+                text: "El producto se quitó del catálogo de este navegador.",
+                icon: "success"
+            });
+        } catch (err) {
+            console.error('Error al eliminar producto:', err);
+            await Swal.fire({
+                title: "Error",
+                text: "No se pudo eliminar el producto.",
+                icon: "error"
+            });
+        }
+    };
 
     return (
         <AdminContext.Provider value={{
-            products, load, open, setOpen, selected, setSelected, openEditor, setOpenEditor,
-            addProduct, editProduct, deleteProduct
+            products,
+            load,
+            error,
+            open,
+            setOpen,
+            selected,
+            setSelected,
+            openEditor,
+            setOpenEditor,
+            addProduct,
+            editProduct,
+            deleteProduct
         }}>
             {children}
         </AdminContext.Provider>
-    )
-}
+    );
+};
 
 export default AdminContext;

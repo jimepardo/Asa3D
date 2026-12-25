@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { slugify } from '../utils/slugify';
 
 const Breadcrumb = ({ category, subcategory, productName }) => {
 
@@ -8,7 +9,7 @@ const Breadcrumb = ({ category, subcategory, productName }) => {
     };
 
     const toUrlSlug = (name) => {
-        return name ? name.toLowerCase().replace(/\s+/g, '-') : '';
+        return slugify(name);
     };
     
     return (

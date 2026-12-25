@@ -1,32 +1,49 @@
-# Flores de la Tierra
+# Asa3D Impresiones
 
-Nuestro objetivo es proveer productos de alta calidad mientras fomentamos la confianza y la lealtad de nuestros clientes. Creemos en la innovación y en el compromiso con la excelencia. Contamos con:
-- Cultivo propio: garantizando la frescura y el origen de nuestros productos.
-- Equipo especializado: capacitado para ejecutar proyectos de forma eficiente, cumpliendo plazos y adaptándonos a cada necesidad.
+Tienda y catálogo de productos impresos en 3D. El proyecto permite explorar productos, filtrar por categoría, agregarlos al carrito y preparar un pedido para confirmar por WhatsApp. También incluye un panel administrativo para mantener el catálogo de demostración y un formulario para solicitar impresiones personalizadas.
 
----
+## Ventas
 
-#### Proyecto del Curso React (Comisión 25022)
+- Los pedidos del carrito se envían a WhatsApp para confirmar disponibilidad y el total final.
+- El pago se coordina por transferencia bancaria.
+- Se puede elegir envío por Correo Argentino o retiro coordinado en Tolosa.
+- El costo de envío no se calcula en el sitio; se acuerda por WhatsApp.
+- Los pedidos personalizados se cotizan por WhatsApp desde el formulario de contacto.
+- El sitio no procesa pagos ni registra pedidos en un servidor. El stock se confirma manualmente antes de cerrar cada venta.
+- El número de WhatsApp configurado es `5492214550481`; se puede cambiar en `src/services/sales.js`.
 
-Este proyecto es un **E-commerce completo** desarrollado como parte del Curso React de ***Buenos Aires Aprende***. Su objetivo es simular una tienda online de plantas, permitiendo a los usuarios explorar productos, gestionar un carrito de compras y realizar pedidos. Además, cuenta con un **panel administrativo robusto** para la gestión completa (altas, bajas, modificaciones y eliminaciones) de productos.
+## Catálogo de demostración
 
----
+El catálogo inicial está en `public/data/data.json`. La primera carga lo guarda en el almacenamiento local del navegador. Los cambios hechos desde el panel administrativo también se guardan en ese navegador, no se comparten con otros dispositivos ni visitantes.
 
-## Instalar dependencias
->     npm i latest-version
->     npm i react-router-dom
->     npm i bootstrap @popperjs/core
->     npm i react-icons
->     npm i react-toastify
->     npm i sweetalert2
+Antes de publicar para ventas reales, reemplazá los productos de ejemplo por los productos, fotos, precios y stock vigentes. Para administrar el catálogo y el inventario de forma compartida entre clientes, conectá el proyecto a un backend con autenticación y persistencia. No cargues datos bancarios ni información sensible en el frontend.
 
-## Ejecución local
-1) Posiciónate en el directorio del proyecto usando el comando: ` cd nombre-proyecto`
-2) Inicia el servidor de desarrollo: `npm run dev`
-3) Accede al sitio desde tu navegador en la siguiente dirección: http://localhost:5173/
+El inicio de sesión también es una demostración local: las cuentas se leen desde `public/data/users.json`. No es una autenticación segura para producción; reemplazala por un servicio de autenticación antes de usar el panel administrativo en un sitio público.
 
-## Servidor desplegado
-Puedes visitar el sitio web en producción a través del siguiente enlace: [https://flores-de-la-tierra.netlify.app/](https://flores-de-la-tierra.netlify.app/)
+## Requisitos
 
-## Autor
-Pardo, Jimena
+- Node.js y npm
+
+## Instalación y ejecución local
+
+```bash
+npm install
+npm run dev
+```
+
+Vite muestra en la terminal la dirección local, normalmente <http://localhost:5173/>.
+
+## Validaciones
+
+```bash
+npm run lint
+npm run build
+```
+
+## Tecnologías
+
+- React 19
+- Vite
+- React Router
+- Bootstrap
+- React Toastify y SweetAlert2

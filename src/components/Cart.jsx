@@ -1,34 +1,49 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import './styles/Style.css';
 import { CartContext } from '../context/CartContext';
+import { createOrderMessage, createWhatsAppLink, formatCurrency } from '../services/sales';
 
 const Cart = ({ onClose }) => {
 
-    const { emptyCart, cartItems, isCartOpen, deleteProduct, buy } = useContext(CartContext);
+    const { emptyCart, cartItems, isCartOpen, deleteProduct } = useContext(CartContext);
+    const [deliveryMethod, setDeliveryMethod] = useState('correo');
+    const total = cartItems.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
 
     return (
         <div className={`cart-drawer ${isCartOpen ? 'open' : ''}`} >
             <div className='cart-header'>
-                <h2 style={{ color: 'black' }}>Carrito de Compras</h2>
-                <button onClick={onClose} className='close-button'>✕</button>
+                <h2 style={{ color: 'black' }}>Tu pedido</h2>
+                <button type="button" onClick={onClose} className='close-button' aria-label="Cerrar carrito">✕</button>
             </div>
             <div className='cart-content'>
                 {cartItems.length === 0 ?
-                    (<p style={{ color: 'black' }}>El carrito esta vacio </p>) :
+                    (<p style={{ color: 'black' }}>Tu carrito está vacío.</p>) :
                     (<>
                         <ul className='cart-items'>
-                            {cartItems.map((item, index) => (
+                            {cartItems.map((item) => (
                                 <li key={item.id} className='text-dark cart-item'>
-                                    <span>  {item.name} - ${item.price} - Cantidad: {item.quantity} </span>
-                                    <button className='' onClick={() => deleteProduct(item)}><i className="fa-solid fa-trash" style={{ color: "#344E41" }}></i></button>
+                                    <span>{item.name} - {formatCurrency(item.price)} - Cantidad: {item.quantity}</span>
+                                    <button className='cart-remove' aria-label={`Quitar una unidad de ${item.name}`} onClick={() => deleteProduct(item)}>−</button>
                                 </li>
                             ))}
                         </ul>
-                        <button className='btn btn-emp' onClick={() => emptyCart()}>Vaciar Carrito</button>
+                        <button className='btn btn-emp' onClick={emptyCart}>Vaciar carrito</button>
                         <div className='cart-footer'>
-                            <p style={{ color: '#344E41' }}>
-                                Total: ${cartItems.reduce((total, item) => total + (item.price * item.quantity), 0)}</p>
-                            <button className='btn btn-fin' onClick={()=> buy()}>Finalizar Compra</button>
+                            <p style={{ color: '#261b36' }}>Subtotal de productos: {formatCurrency(total)}</p>
+                            <label htmlFor="delivery-method">Forma de entrega:</label>
+                            <select id="delivery-method" className="form-select mb-3" value={deliveryMethod} onChange={(event) => setDeliveryMethod(event.target.value)}>
+                                <option value="correo">Envío por Correo Argentino</option>
+                                <option value="retiro">Retiro coordinado en Tolosa</option>
+                            </select>
+                            <p className="cart-note">Pago por transferencia. El envío se cotiza por WhatsApp; no está incluido en el subtotal.</p>
+                            <a
+                                className='btn btn-fin'
+                                href={createWhatsAppLink(createOrderMessage(cartItems, deliveryMethod))}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                Confirmar pedido por WhatsApp
+                            </a>
                         </div>
                     </>
                     )}

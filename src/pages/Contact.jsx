@@ -1,22 +1,13 @@
 import React from 'react';
 import Formulario from '../components/Form';
 
-const Contact = () => {
-
-  return (
-    <div id='main-content-wrapper'>
-
-      <div style={{ padding: '20px', maxWidth: '600px', margin: '0 auto'}}>
-        <br />
-        <h1 style={{ color: '#344E41', textAlign: 'center' }}>Contacto</h1><br/>
-        <p style={{ textAlign: 'center', color: '#344E41' }}>
-          Si tienes alguna consulta, no dudes en escribirnos a través del siguiente formulario.
-        </p>
+const Contact = () => (
+    <main id="main-content-wrapper" className="content-page contact-page">
+        <p className="eyebrow">Diseño personalizado</p>
+        <h1>Contanos tu idea</h1>
+        <p>Completá los datos y prepararemos un mensaje para que nos lo envíes por WhatsApp. La cotización y el plazo se confirman antes de iniciar la impresión.</p>
         <Formulario />
-      </div>
-
-    </div>
-  )
-}
+    </main>
+);
 
 export default Contact;

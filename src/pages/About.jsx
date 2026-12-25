@@ -1,32 +1,17 @@
 import React from 'react';
+import { createWhatsAppLink } from '../services/sales';
 
-const About = () => {
-
-  return (
-    <div id='main-content-wrapper'>
-      <br />
-      <div style={{ padding: '20px', maxWidth: '80%', margin: '0 auto'}}>
-        <h1 style={{ color: '#344E41', textAlign: 'center' }}>Acerca de Nosotros</h1><br />
-        <p style={{ color: '#344E41', marginBottom: '20px' }}>
-          Bienvenido a nuestra tienda en línea. Nos dedicamos a ofrecer los mejores productos a nuestros clientes,
-          garantizando calidad y satisfacción. Nuestro equipo trabaja arduamente para brindarte una experiencia de compra única.
-        </p>
-        <h2 style={{ color: '#344E41', marginTop: '20px' }}>Nuestra Misión</h2>
-        <p style={{ color: '#344E41', marginBottom: '20px' }}>
-          Proveer productos de alta calidad mientras fomentamos la confianza y la lealtad de nuestros clientes.
-          Creemos en la innovación y en el compromiso con la excelencia. Contamos con cultivo propio, logística interna y un
-          equipo especializado en ejecutar proyectos de forma eficiente, cumpliendo plazos y adaptándonos a cada necesidad.
-        </p>
-        <h2 style={{ color: '#344E41', marginTop: '20px' }}>Contacto</h2>
-        <p style={{ color: '#344E41'}}>
-          Si tienes alguna pregunta o necesitas ayuda, no dudes en contactarnos a través de nuestro correo electrónico:&nbsp;
-          <a href="mailto:contacto@tienda.com" style={{ color: '#344E41', textDecoration: 'none' }}>contacto@floresdelatierra.com</a>&nbsp;
-          o llamando al <span style={{ fontWeight: 'bold' }}>+123 456 7890</span>.
-        </p>
-      </div>
-    </div>
-
-  )
-}
+const About = () => (
+    <main id="main-content-wrapper" className="content-page">
+        <p className="eyebrow">Quiénes somos</p>
+        <h1>Acerca de Asa3D</h1>
+        <p>En Asa3D transformamos ideas en objetos mediante impresión 3D. Creamos piezas funcionales y decorativas, y también trabajamos en proyectos personalizados.</p>
+        <h2>Diseño a tu medida</h2>
+        <p>Podés elegir un producto del catálogo o consultarnos por una pieza propia. Revisamos juntos el diseño, el material, las medidas, los colores, el costo y el tiempo de producción antes de confirmar el trabajo.</p>
+        <h2>Entrega y contacto</h2>
+        <p>Estamos en Tolosa. Coordinamos retiros por WhatsApp y realizamos envíos por Correo Argentino. Los pedidos se abonan por transferencia bancaria; el envío y el total final se confirman antes de cerrar la compra.</p>
+        <a className="btn btn-primary-asa" href={createWhatsAppLink('Hola Asa3D, quisiera hacer una consulta.') } target="_blank" rel="noreferrer">Escribir por WhatsApp</a>
+    </main>
+);
 
 export default About;

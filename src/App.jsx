@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import './App.css'
 import Header from './components/static/Header';
@@ -18,27 +18,23 @@ import ProductListByCategory from './pages/ProductListByCategory';
 
 function App() {
 
-  const { userInfo, isLoggedIn } = useAuth();
-  const role = userInfo?.role;
-
+  const { isLoggedIn } = useAuth();
   return (
     <>
 
       <Header />
       <Routes>
-        <Route path='/' element={<ProtectedRoutes isAuthenticated={isLoggedIn} requiredRole='client' role={role} >
-          <Home />
-        </ProtectedRoutes>} />
+        <Route path='/' element={<Home />} />
 
         <Route path='/login' element={<Login />} />
 
-        <Route path='/admin' element={<ProtectedRoutes isAuthenticated={isLoggedIn} requiredRole='admin' role={role}>
+        <Route path='/admin' element={<ProtectedRoutes isAuthenticated={isLoggedIn}>
           <Admin />
         </ProtectedRoutes>} />
 
         <Route path='/products/:category/:subcategory' element={<ProductListByCategory />} />
         
-        <Route exact path="/products/:category" element={<ProductListByCategory />} />
+        <Route path="/products/:category" element={<ProductListByCategory />} />
 
         <Route path='/product/:id' element={<ProductDetail />} />
 

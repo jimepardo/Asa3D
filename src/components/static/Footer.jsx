@@ -4,9 +4,9 @@ import './styles/navbar.css';
 function Footer() {
 
     return (
-        <div className="footer-fdl text-center fixed-bottom">
+        <div className="footer-asa3d text-center">
             <footer className="footer mt-auto">
-                <span className="text-body-secundary" >&copy;2025 - Flores de la Tierra</span>
+                <span>&copy; {new Date().getFullYear()} Asa3D Impresiones · Impresión 3D en Tolosa</span>
             </footer>
         </div>
     )

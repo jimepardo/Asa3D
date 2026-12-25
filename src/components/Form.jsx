@@ -1,93 +1,62 @@
 import React, { useState } from 'react';
-import Swal from 'sweetalert2';
+import { createCustomOrderMessage, createWhatsAppLink } from '../services/sales';
 
-function Form() {
-
+const Formulario = () => {
     const [request, setRequest] = useState({
         name: '',
         email: '',
-        description: '',
+        details: '',
+        dimensions: '',
+        material: '',
+        reference: '',
     });
+    const [whatsAppLink, setWhatsAppLink] = useState('');
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setRequest({ ...request, [name]: value });
+    const handleChange = ({ target }) => {
+        setRequest((current) => ({ ...current, [target.name]: target.value }));
+        setWhatsAppLink('');
     };
 
-    function handleSubmit(event) {
+    const handleSubmit = (event) => {
         event.preventDefault();
-        Swal.fire({
-                title: "Formulario enviado",
-                text: "En breve se pondrán en contacto con el mail que proporcionaste: " + `${request.email}`,
-                icon: "success"
-            });
-
-    }
+        setWhatsAppLink(createWhatsAppLink(createCustomOrderMessage(request)));
+    };
 
     return (
-        <form style={{
-            marginLeft: '60px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '1rem',
-            maxWidth: '400px',
-            margin: 'auto',
-        }} onSubmit={handleSubmit} >
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <label style={{ color: '#344E41', marginBottom: '0.5rem', fontWeight: 'bold' }}>
-                    Nombre: </label>
-                <input
-                    className='form-control '
-                    type="text"
-                    name="name"
-                    value={request.name}
-                    onChange={handleChange}
-                    placeholder="Ingresa tu nombre"
-                    style={{
-                        padding: '0.5rem',
-                        border: '1px solid #ced4da',
-                        borderRadius: '0.25rem',
-                    }}
-                />
+        <form className="custom-order-form" onSubmit={handleSubmit}>
+            <div>
+                <label htmlFor="request-name">Nombre:</label>
+                <input id="request-name" className="form-control" type="text" name="name" value={request.name} onChange={handleChange} autoComplete="name" required />
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <label style={{ color: '#344E41', marginBottom: '0.5rem', fontWeight: 'bold' }}>
-                    Correo electrónico</label>
-                <input
-                    className='form-control '
-                    type="email"
-                    name="email"
-                    value={request.email}
-                    onChange={handleChange}
-                    placeholder="Ingresa tu correo electrónico"
-                    style={{
-                        padding: '0.5rem',
-                        border: '1px solid #ced4da',
-                        borderRadius: '0.25rem',
-                    }}
-                />
+            <div>
+                <label htmlFor="request-email">Correo electrónico:</label>
+                <input id="request-email" className="form-control" type="email" name="email" value={request.email} onChange={handleChange} autoComplete="email" required />
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <label style={{ color: '#344E41', marginBottom: '0.5rem', fontWeight: 'bold' }}>
-                    Consulta</label>
-                <textarea
-                    className='form-control '
-                    type="text"
-                    name="description"
-                    value={request.description}
-                    onChange={handleChange}
-                    placeholder="Ingresa tu consulta"
-                    style={{
-                        padding: '0.5rem',
-                        border: '1px solid #ced4da',
-                        borderRadius: '0.25rem',
-                    }}
-                />
+            <div>
+                <label htmlFor="request-details">¿Qué te gustaría imprimir?</label>
+                <textarea id="request-details" className="form-control" name="details" value={request.details} onChange={handleChange} minLength="10" required />
             </div>
-            <button className='btnSession btn' style={{ color: '#fff' }} type="submit">Enviar</button>
+            <div>
+                <label htmlFor="request-dimensions">Medidas aproximadas (opcional):</label>
+                <input id="request-dimensions" className="form-control" name="dimensions" value={request.dimensions} onChange={handleChange} placeholder="Ej.: 10 × 15 × 8 cm" />
+            </div>
+            <div>
+                <label htmlFor="request-material">Material o color preferido (opcional):</label>
+                <input id="request-material" className="form-control" name="material" value={request.material} onChange={handleChange} placeholder="PLA, PETG, color..." />
+            </div>
+            <div>
+                <label htmlFor="request-reference">Enlace a una referencia (opcional):</label>
+                <input id="request-reference" className="form-control" type="url" name="reference" value={request.reference} onChange={handleChange} placeholder="https://..." />
+            </div>
+            <button className="btn btn-primary-asa" type="submit">Preparar consulta</button>
+            {whatsAppLink && (
+                <p className="whatsapp-next-step" role="status">
+                    Se preparó tu mensaje con los datos de la consulta.
+                    {' '}<a href={whatsAppLink} target="_blank" rel="noreferrer">Abrir WhatsApp y enviar</a>
+                </p>
+            )}
         </form>
-
     );
-}
+};
 
-export default Form;
+export default Formulario;

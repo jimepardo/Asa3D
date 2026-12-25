@@ -9,7 +9,7 @@ const Login = () => {
         <div id='main-content-wrapper'>
             <br />
             <div style={{ padding: '20px', maxWidth: '80%', margin: '0 auto' }}>
-                <h1 style={{ color: '#344E41', textAlign: 'center' }}>Inicie Sesión</h1><br />
+                <h1 style={{ color: '#261b36', textAlign: 'center' }}>Iniciar sesión</h1><br />
                 <div className='container-fluid justify-content-center'>
                     <form style={{
                         marginLeft: '60px',

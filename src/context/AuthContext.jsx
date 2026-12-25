@@ -2,6 +2,11 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const AuthContext = createContext();
+const AUTH_STORAGE_KEYS = {
+    authenticated: 'asa3d-is-auth',
+    role: 'asa3d-role',
+    userName: 'asa3d-user-name',
+};
 
 export const AuthProvider = ({ children }) => {
     const [email, setEmail] = useState('');
@@ -14,9 +19,9 @@ export const AuthProvider = ({ children }) => {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
 
     useEffect(() => {
-        const isAuthenticated = localStorage.getItem('isAuth') === 'true';
-        const userRole = localStorage.getItem('role') || '';
-        const userName = localStorage.getItem('userName');
+        const isAuthenticated = localStorage.getItem(AUTH_STORAGE_KEYS.authenticated) === 'true';
+        const userRole = localStorage.getItem(AUTH_STORAGE_KEYS.role) || '';
+        const userName = localStorage.getItem(AUTH_STORAGE_KEYS.userName);
 
         if (isAuthenticated) {
             setIsLoggedIn(true);
@@ -28,7 +33,7 @@ export const AuthProvider = ({ children }) => {
         } else if (userRole === 'client') {
             navigate('/');
         } 
-    }, [])
+    }, [navigate])
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -55,11 +60,10 @@ export const AuthProvider = ({ children }) => {
                 setIsLoggedIn(true);
                 setUserInfo({ name: foundUser.name, role: foundUser.role });
 
-                localStorage.setItem('isAuth', true);
-                localStorage.setItem('role', foundUser.role);
-                localStorage.setItem('userName', foundUser.name);
+                localStorage.setItem(AUTH_STORAGE_KEYS.authenticated, 'true');
+                localStorage.setItem(AUTH_STORAGE_KEYS.role, foundUser.role);
+                localStorage.setItem(AUTH_STORAGE_KEYS.userName, foundUser.name);
                 if (foundUser.role === 'admin') {
-                    localStorage.setItem('cart','');
                     navigate('/admin');
                 } else {
                     navigate('/');
@@ -74,9 +78,9 @@ export const AuthProvider = ({ children }) => {
     const logout = () => {
         setIsLoggedIn(false);
         setUserInfo(null);
-        localStorage.removeItem('isAuth');
-        localStorage.removeItem('role');
-        localStorage.removeItem('userName');
+        localStorage.removeItem(AUTH_STORAGE_KEYS.authenticated);
+        localStorage.removeItem(AUTH_STORAGE_KEYS.role);
+        localStorage.removeItem(AUTH_STORAGE_KEYS.userName);
         navigate('/');
     }
 

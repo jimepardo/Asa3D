@@ -1,51 +1,36 @@
-/* In navbar.css or a new filters.css */
-
 .sidebar {
-    background-color: var(--beige); /* Example background color */
-    padding: 15px;
-    border-radius: 5px;
-    margin-top: 20px; /* Space from the top */
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid #e8e0f1;
+    border-radius: .8rem;
+    background: #fff;
 }
 
 .sidebar h5,
 .sidebar h6 {
-    color: var(--v-oscuro);
-    margin-bottom: 10px;
+    color: #261b36;
+    font-weight: 700;
 }
 
 .sidebar ul {
-    list-style: none;
     padding: 0;
+    list-style: none;
 }
 
 .sidebar li {
-    margin-bottom: 5px;
+    margin-bottom: .35rem;
 }
 
 .sidebar .link {
-    color: var(--v-oscuro);
+    display: block;
+    padding: .3rem 0;
+    color: #51485e;
     text-decoration: none;
-    display: block; /* Make the whole area clickable */
-    padding: 5px 0;
-    transition: all 0.2s ease-in-out;
+    transition: color .15s ease;
 }
 
-.sidebar .link:hover {
-    color: var(--v-medio);
-    transform: translateX(3px); /* Subtle hover effect */
-}
-
+.sidebar .link:hover,
 .sidebar .link.active-filter {
-    font-weight: bold;
-    color: var(--v-medio); /* Highlight active filter */
-}
-
-/* Optional: For mobile, you might want a collapsible filter */
-/* This would involve more React state and Bootstrap Collapse component,
-   similar to how your Header handles mobile navigation. */
-@media (max-width: 767.98px) {
-    .sidebar {
-        margin-top: 0; /* Remove top margin on small screens */
-        border-radius: 0; /* Remove border radius on small screens */
-    }
+    color: #6d3dbb;
+    font-weight: 700;
 }

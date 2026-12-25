@@ -7,9 +7,9 @@ const NotFound = () => {
     <div id='main-content-wrapper' className="notfound-container">
       <div className="notfound-content">
         <h1 className="notfound-title">404</h1>
-        <p className="notfound-subtitle">Ups... Producto no encontrado 🌿</p>
+        <p className="notfound-subtitle">Ups... Página no encontrada</p>
         <p className="notfound-text">
-          Parece que algunas plantas se perdieron entre las estanterías. Pero tenemos muchas más... aguardá unos minutos.
+          No encontramos esta página. Volvé al inicio o explorá el catálogo de Asa3D.
         </p>
         <a href="/" className="notfound-button">Volver al Inicio</a>
       </div>

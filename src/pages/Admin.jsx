@@ -1,16 +1,15 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import ProductAddForm from '../components/ProductAddForm';
 import ProductEditForm from '../components/ProductEditForm';
-import { useNavigate } from 'react-router-dom';
 import { AdminContext } from '../context/AdminContext';
 import { Modal } from 'bootstrap';
 import Pagination from '../components/Pagination';
+import { formatCurrency } from '../services/sales';
+import { PRODUCT_PLACEHOLDER_IMAGE } from '../utils/productImage';
 
 const Admin = () => {
 
-    const navigate = useNavigate();
-
-    const { products, load, open, setOpen, selected, setSelected, openEditor, setOpenEditor,
+    const { products, load, error, open, setOpen, selected, setSelected, openEditor, setOpenEditor,
         addProduct, editProduct, deleteProduct
     } = useContext(AdminContext);
 
@@ -20,9 +19,11 @@ const Admin = () => {
     useEffect(() => {
         let addBsModal = null;
         let editBsModal = null;
+        const addModalElement = addModalRef.current;
+        const editModalElement = editModalRef.current;
 
-        if (addModalRef.current) {
-            addBsModal = new Modal(addModalRef.current);
+        if (addModalElement) {
+            addBsModal = new Modal(addModalElement);
             if (open) {
                 addBsModal.show();
             } else {
@@ -30,8 +31,8 @@ const Admin = () => {
             }
         }
 
-        if (editModalRef.current) {
-            editBsModal = new Modal(editModalRef.current);
+        if (editModalElement) {
+            editBsModal = new Modal(editModalElement);
             if (openEditor) {
                 editBsModal.show();
             } else {
@@ -40,38 +41,29 @@ const Admin = () => {
         }
 
         const handleAddModalHidden = () => setOpen(false);
-        if (addModalRef.current) {
-            addModalRef.current.addEventListener('hidden.bs.modal', handleAddModalHidden);
+        if (addModalElement) {
+            addModalElement.addEventListener('hidden.bs.modal', handleAddModalHidden);
         }
 
         const handleEditModalHidden = () => {
             setOpenEditor(false);
             setSelected(null);
         };
-        if (editModalRef.current) {
-            editModalRef.current.addEventListener('hidden.bs.modal', handleEditModalHidden);
+        if (editModalElement) {
+            editModalElement.addEventListener('hidden.bs.modal', handleEditModalHidden);
         }
 
         return () => {
-            if (addModalRef.current) {
-                addModalRef.current.removeEventListener('hidden.bs.modal', handleAddModalHidden);
+            if (addModalElement) {
+                addModalElement.removeEventListener('hidden.bs.modal', handleAddModalHidden);
             }
-            if (editModalRef.current) {
-                editModalRef.current.removeEventListener('hidden.bs.modal', handleEditModalHidden);
+            if (editModalElement) {
+                editModalElement.removeEventListener('hidden.bs.modal', handleEditModalHidden);
             }
             if (addBsModal) addBsModal.hide();
             if (editBsModal) editBsModal.hide();
         };
     }, [open, openEditor, setOpen, setOpenEditor, setSelected]);
-
-    const getPrice = (price) => {
-        return price.toLocaleString('es-ES', {
-            style: 'decimal',
-            useGrouping: true,
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        });
-    }
 
     const [currentPage, setCurrentPage] = useState(1);
     const productsPerPage = 20;
@@ -90,7 +82,9 @@ const Admin = () => {
                 <p>Cargando...</p>
             ) : (
                 <div className='container-fluid justify-content-center'><br />
-                    <h1 className="title" style={{ color: '#344E41' }} >Panel Administrativo</h1>
+                    <h1 className="title" style={{ color: '#261b36' }}>Administrar catálogo</h1>
+                    {error && <p className="catalog-error" role="alert">No se pudo cargar el catálogo.</p>}
+                    <p className="admin-storage-note">Los cambios se guardan en este navegador y no se sincronizan con otros dispositivos.</p>
                     <br />
                     <button className="btn mb-3 btnSession p-2" onClick={() => setOpen(true)}>
                         Agregar Producto
@@ -99,12 +93,12 @@ const Admin = () => {
                         {currentProducts.map((product) => (
                             <li key={product.id} className="listItem">
                                 <img
-                                    src={product.img}
+                                    src={product.img || PRODUCT_PLACEHOLDER_IMAGE}
                                     alt={product.name}
                                     className="listItemImage"
                                 />
                                 <span>{product.name}</span>
-                                <span>${getPrice(product.price)}</span>
+                                <span>{formatCurrency(product.price)} · {product.madeToOrder ? 'A pedido' : `Stock: ${product.stock}`}</span>
                                 <div>
                                     <button className="btn btnSession" onClick={() => {
                                         setOpenEditor(true)
@@ -129,11 +123,7 @@ const Admin = () => {
                             <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div className="modal-body">
-                            <ProductAddForm
-                                onAdd={(newProduct) => {
-                                    addProduct(newProduct);
-                                }}
-                            />
+                            <ProductAddForm onAdd={addProduct} />
                         </div>
                     </div>
                 </div>
@@ -149,12 +139,7 @@ const Admin = () => {
                         <div className="modal-body">
 
                             {selected && (
-                                <ProductEditForm
-                                    selectedProduct={selected}
-                                    onEdit={(updatedProduct) => {
-                                        editProduct(updatedProduct);
-                                    }}
-                                />
+                                <ProductEditForm selectedProduct={selected} onEdit={editProduct} />
                             )}
                         </div>
                     </div>

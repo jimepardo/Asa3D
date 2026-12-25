@@ -1,62 +1,62 @@
 import React, { useContext } from 'react';
-import ProductList from '../components/ProductList';
-import loading from '../assets/loading.gif';
-import { CartContext } from '../context/CartContext';
-import { FiChevronRight } from "react-icons/fi";
 import { NavLink } from 'react-router-dom';
-import logo from '/logo-mini.svg';
+import { FiChevronRight } from "react-icons/fi";
+import { CartContext } from '../context/CartContext';
 import Product from '../components/Product';
+import loading from '../assets/loading.gif';
+import logo from '../assets/logo.svg';
 
 const Home = () => {
-
     const { load, error, products } = useContext(CartContext);
-
-    if (error) {
-        return <NotFound />
-    }
-
-    const productsWithMostStock = [...products].sort((a, b) => b.stock - a.stock).slice(0, 8);
+    const featuredProducts = [...products]
+        .sort((first, second) => Number(second.stock) - Number(first.stock))
+        .slice(0, 4);
 
     return (
-        <div id='main-content-wrapper'>
-            <div style={{ padding: '20px', maxWidth: '80%', margin: '0 auto' }}><br />
-                <div className='container-fluid'>
-                    {
-                        load ? <img className='loading' src={loading} alt="loading" /> : (
-                            <>
-                                <div className="position-relative overflow-hidden p-3 p-md-5 m-md-3 text-center main-title">
-                                    <div className="col-md-6 p-lg-5 mx-auto my-5">
-                                        <h1 className="display-3 fw-bold" style={{ color: '#344E41', textAlign: 'center' }}>Bienvenidos a Flores de la Tierra   <img src={logo} alt="logo" className='logo' /></h1>
-                                        <h3 className="fw-normal text-muted mb-3" style={{ color: '#344E41', textAlign: 'center' }}>Fácil, rápido y al alcance de tu mano</h3>
-                                        <div className="d-flex gap-3 justify-content-center lead fw-normal">
-                                            <NavLink className="icon-link" to="/about">Acerca de nosotros<FiChevronRight />
-                                            </NavLink>
-                                            <NavLink className="icon-link" to="/products"> Ver todos los productos<FiChevronRight />
-                                            </NavLink>
-                                        </div>
-                                    </div>
-                                </div>
-                                <br />
-                                <section>
-                                    <h1 style={{ textAlign: 'center', color: '#344E41' }}>Productos Destacados</h1><br />
-                                    <div className="row justify-content-center g-4" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-evenly' }} >
-                                        {productsWithMostStock.length > 0 ? (
-                                            productsWithMostStock.map(product => (
-                                                <Product key={product.id} product={product} />
-                                            ))
-                                        ) : (
-                                            <p style={{ textAlign: 'center', color: '#344E41' }}>No hay productos disponibles</p>
-                                        )
+        <main id="main-content-wrapper">
+            <div className="home-container">
+                <section className="hero-section">
+                    <img src={logo} alt="Asa3D Impresiones" className="hero-logo" />
+                    <p className="eyebrow">Diseño · Tecnología · Creatividad</p>
+                    <h1>Ideas que toman forma</h1>
+                    <p className="hero-copy">Objetos impresos en 3D para tu día a día. Elegí del catálogo o contanos qué te gustaría crear.</p>
+                    <div className="hero-actions">
+                        <NavLink className="btn btn-primary-asa" to="/products">Explorar catálogo <FiChevronRight /></NavLink>
+                        <NavLink className="btn btn-outline-asa" to="/contact">Pedir una impresión a medida</NavLink>
+                    </div>
+                </section>
 
-                                        }
-                                    </div>
-                                </section>
-                            </>
-                        )}
-                </div>
+                <section className="sales-highlights" aria-label="Información de compra">
+                    <div><strong>Diseños a pedido</strong><span>Colores y medidas a consultar</span></div>
+                    <div><strong>Pago por transferencia</strong><span>Confirmación personalizada por WhatsApp</span></div>
+                    <div><strong>Envíos y retiro</strong><span>Correo Argentino o retiro en Tolosa</span></div>
+                </section>
+
+                <section className="featured-section">
+                    <div className="section-heading">
+                        <div><p className="eyebrow">Descubrí Asa3D</p><h2>Del catálogo</h2></div>
+                        <NavLink className="icon-link" to="/products">Ver todos <FiChevronRight /></NavLink>
+                    </div>
+                    {load ? <img className="loading" src={loading} alt="Cargando productos" /> : error ? (
+                        <p className="catalog-error" role="alert">No se pudo cargar el catálogo. Volvé a intentarlo más tarde.</p>
+                    ) : featuredProducts.length > 0 ? (
+                        <div className="row justify-content-center g-4">
+                            {featuredProducts.map((product) => <Product key={product.id} product={product} />)}
+                        </div>
+                    ) : <p className="catalog-error">Todavía no hay productos cargados.</p>}
+                </section>
+
+                <section className="custom-cta">
+                    <div>
+                        <p className="eyebrow">¿Tenés un proyecto?</p>
+                        <h2>Hacemos realidad tu idea</h2>
+                        <p>Contanos las medidas, el uso y los detalles que tenés en mente. Te respondemos con una cotización y un plazo estimado.</p>
+                    </div>
+                    <NavLink className="btn btn-primary-asa" to="/contact">Solicitar cotización <FiChevronRight /></NavLink>
+                </section>
             </div>
-        </div>
-    )
-}
+        </main>
+    );
+};
 
 export default Home;

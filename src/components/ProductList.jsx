@@ -3,6 +3,7 @@ import Product from "./Product";
 import { CartContext } from "../context/CartContext";
 import Search from "./Search";
 import Pagination from "./Pagination";
+import { slugify } from "../utils/slugify";
 
 const ProductList = ({ category, subcategory }) => {
 
@@ -19,12 +20,10 @@ const ProductList = ({ category, subcategory }) => {
 
         let productsToFilter = products;
         if (category) {
-            const categoryFromUrl = category.replace(/-/g, ' ');
-            productsToFilter = productsToFilter.filter(p => p.category.toLowerCase() === categoryFromUrl.toLowerCase());
+            productsToFilter = productsToFilter.filter((product) => slugify(product.category) === category);
         }
         if (subcategory) {
-            const subcategoryFromUrl = subcategory.replace(/-/g, ' ');
-            productsToFilter = productsToFilter.filter(p => p.subcategory.toLowerCase() === subcategoryFromUrl.toLowerCase());
+            productsToFilter = productsToFilter.filter((product) => slugify(product.subcategory) === subcategory);
         }
         if (search) {
             productsToFilter = productsToFilter.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
@@ -62,7 +61,7 @@ const ProductList = ({ category, subcategory }) => {
                             <Product key={product.id} product={product} />
                         ))
                     ) : (
-                        <p style={{ textAlign: 'center', color: '#344E41' }}>
+                        <p className="catalog-empty">
                             {load ? 'Cargando productos...' : 'No se encontraron productos para esta selección.'}
                         </p>
                     )
